@@ -1,114 +1,54 @@
-import { useState, useEffect } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import './Navbar.css';
 
+const ASSET_ROOT = 'https://www.babareeba.club/assets/';
+const logo = `${ASSET_ROOT}logo-Bybhg_qO.png`;
+const title = `${ASSET_ROOT}BABA%20REEBA%20(2)-D5F2eb3D.png`;
+
 const NAV_LINKS = [
-  { path: '/',        label: 'Home'    },
-  { path: '/menu',    label: 'Menu'    },
-  { path: '/events',  label: 'Events'  },
-  { path: '/gallery', label: 'Gallery' },
+  { href: '/', label: 'Home' },
+  { href: '/menu', label: 'Menu' },
+  { href: '/gallery', label: 'Gallery' },
+  { href: '/contact', label: 'Contact' },
+  { href: '/contact', label: 'Reservation' },
 ];
 
 export default function Navbar() {
-  const [scrolled,    setScrolled]    = useState(false);
-  const [mobileOpen,  setMobileOpen]  = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  /* close mobile menu on resize */
-  useEffect(() => {
-    const onResize = () => { if (window.innerWidth > 900) setMobileOpen(false); };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  const [open, setOpen] = useState(false);
 
   return (
     <>
-      <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''} ${mobileOpen ? 'navbar--open' : ''}`}>
-        <div className="navbar__inner">
-          {/* Logo */}
-          <Link to="/" className="navbar__logo" onClick={() => setMobileOpen(false)}>
-            <span className="navbar__logo-line1">BA BA</span>
-            <span className="navbar__logo-line2">REEBA</span>
-          </Link>
+      <header className="bbr-nav">
+        <Link className="bbr-nav__logo" to="/" aria-label="BA BA REEBA home" onClick={() => setOpen(false)}>
+          <img src={logo} alt="Babareeba Logo" />
+        </Link>
+        <button
+          className={`bbr-nav__trigger ${open ? 'is-open' : ''}`}
+          type="button"
+          aria-label="Toggle navigation"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span />
+          <span />
+          <span />
+          <span />
+        </button>
+      </header>
 
-          {/* Desktop links */}
-          <ul className="navbar__links">
-            {NAV_LINKS.map(({ path, label }) => (
-              <li key={path}>
-                <NavLink
-                  to={path}
-                  end={path === '/'}
-                  className={({ isActive }) =>
-                    `navbar__link ${isActive ? 'navbar__link--active' : ''}`
-                  }
-                >
-                  {label}
-                </NavLink>
-              </li>
+      <div className={`bbr-menu ${open ? 'is-open' : ''}`} aria-hidden={!open}>
+        <div className="bbr-menu__inner">
+          <img className="bbr-menu__title" src={title} alt="BA BA REEBA" />
+          <nav className="bbr-menu__links" aria-label="Primary navigation">
+            {NAV_LINKS.map((item) => (
+              <Link key={`${item.href}-${item.label}`} to={item.href} onClick={() => setOpen(false)}>
+                {item.label}
+              </Link>
             ))}
-          </ul>
-
-          {/* CTA */}
-          <Link to="/contact" className="navbar__cta btn btn-primary hide-mobile">
-            Book a Table
-          </Link>
-
-          {/* Hamburger */}
-          <button
-            id="navbar-hamburger"
-            className="navbar__hamburger"
-            onClick={() => setMobileOpen(v => !v)}
-            aria-label="Toggle navigation"
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          </nav>
         </div>
-      </nav>
-
-      {/* Mobile Drawer */}
-      <div className={`mobile-drawer ${mobileOpen ? 'mobile-drawer--open' : ''}`}>
-        <ul className="mobile-drawer__links">
-          {NAV_LINKS.map(({ path, label }) => (
-            <li key={path}>
-              <NavLink
-                to={path}
-                end={path === '/'}
-                className={({ isActive }) =>
-                  `mobile-drawer__link ${isActive ? 'mobile-drawer__link--active' : ''}`
-                }
-                onClick={() => setMobileOpen(false)}
-              >
-                {label}
-              </NavLink>
-            </li>
-          ))}
-          <li>
-            <Link
-              to="/contact"
-              className="btn btn-primary mobile-drawer__cta"
-              onClick={() => setMobileOpen(false)}
-            >
-              Book a Table
-            </Link>
-          </li>
-        </ul>
       </div>
-
-      {/* Overlay */}
-      {mobileOpen && (
-        <div
-          className="mobile-overlay"
-          onClick={() => setMobileOpen(false)}
-          aria-hidden="true"
-        />
-      )}
     </>
   );
 }

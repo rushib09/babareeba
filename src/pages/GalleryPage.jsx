@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { X, ZoomIn } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, ZoomIn, ChevronLeft, ChevronRight } from 'lucide-react';
 import './GalleryPage.css';
 
 const GALLERY_ITEMS = [
@@ -19,10 +19,38 @@ const CATS = ['All', 'Interior', 'Bar', 'Cocktails', 'Events'];
 export default function GalleryPage() {
   const [active,   setActive]   = useState('All');
   const [lightbox, setLightbox] = useState(null);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const gridRef = useRef(null);
+  const carouselRef = useRef(null);
 
   const filtered = active === 'All'
     ? GALLERY_ITEMS
     : GALLERY_ITEMS.filter(i => i.cat === active);
+
+  // Scroll-triggered zoom animation
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const scrollProgress = 1 - (entry.boundingClientRect.top / window.innerHeight);
+        const scale = Math.max(0.85, 1 - scrollProgress * 0.15);
+        if (entry.target.querySelector('img')) {
+          entry.target.style.transform = `scale(${scale})`;
+        }
+      });
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+
+    const items = gridRef.current?.querySelectorAll('.gallery-page__item');
+    items?.forEach(item => observer.observe(item));
+    return () => items?.forEach(item => observer.unobserve(item));
+  }, [filtered]);
+
+  // Carousel auto-rotate
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCarouselIndex(prev => (prev + 1) % GALLERY_ITEMS.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const openLightbox  = item => setLightbox(item);
   const closeLightbox = ()   => setLightbox(null);
@@ -62,7 +90,7 @@ export default function GalleryPage() {
           </div>
 
           {/* Masonry-style Grid */}
-          <div className="gallery-page__grid">
+          <div className="gallery-page__grid" ref={gridRef}>
             {filtered.map((item, i) => (
               <div
                 key={`${item.id}-${active}`}
@@ -81,6 +109,55 @@ export default function GalleryPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Featured Carousel Section */}
+          <div className="carousel-section">
+            <div className="section-label">Featured Images</div>
+            <div className="carousel-container" ref={carouselRef}>
+              <button
+                className="carousel-nav carousel-nav--prev"
+                onClick={() => setCarouselIndex((prev) => (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length)}
+                aria-label="Previous slide"
+              >
+                <ChevronLeft size={28} />
+              </button>
+              
+              <div className="carousel-track">
+                {GALLERY_ITEMS.map((item, idx) => (
+                  <div
+                    key={`carousel-${idx}`}
+                    className={`carousel-slide ${idx === carouselIndex ? 'carousel-slide--active' : ''}`}
+                  >
+                    <img src={item.src} alt={item.alt} loading="lazy" />
+                    <div className="carousel-caption">
+                      <span className="carousel-cat">{item.cat}</span>
+                      <p>{item.alt}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                className="carousel-nav carousel-nav--next"
+                onClick={() => setCarouselIndex((prev) => (prev + 1) % GALLERY_ITEMS.length)}
+                aria-label="Next slide"
+              >
+                <ChevronRight size={28} />
+              </button>
+            </div>
+
+            {/* Carousel Indicators */}
+            <div className="carousel-indicators">
+              {GALLERY_ITEMS.map((_, idx) => (
+                <button
+                  key={`indicator-${idx}`}
+                  className={`carousel-dot ${idx === carouselIndex ? 'carousel-dot--active' : ''}`}
+                  onClick={() => setCarouselIndex(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
