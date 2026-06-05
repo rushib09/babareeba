@@ -147,6 +147,7 @@ function Marquee({ children }) {
 export default function Home() {
   const audioRef = useRef(null);
   const [galleryRef, galleryProgress] = useScrollProgress();
+  const [portfolioRef, portfolioProgress] = useScrollProgress();
   const [playing, setPlaying] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [activeCategory, setActiveCategory] = useState('Food');
@@ -261,7 +262,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="portfolio" className="bbr-portfolio">
+      <section id="portfolio" className="bbr-portfolio" ref={portfolioRef}>
         <div className="bbr-section-heading">
           <p className="section-label">WHAT WE OFFER</p>
           <h2>Good music. Great crowd. Perfect vibes.</h2>
@@ -279,18 +280,30 @@ export default function Home() {
           ))}
         </div>
         <div className="bbr-portfolio__grid">
-          {portfolio.map((src, index) => (
-            <figure 
-              className={`bbr-portfolio__item bbr-portfolio__item--${(index % 5) + 1}`} 
-              key={src}
-              style={{ animationDelay: `${(index % 4) * 0.1}s` }}
-            >
-              <img src={src} alt={`Portfolio image ${index + 1}`} loading="lazy" />
-              <div className="bbr-portfolio__overlay">
-                <span className="bbr-portfolio__label">{activeCategory}</span>
-              </div>
-            </figure>
-          ))}
+          {portfolio.map((src, index) => {
+            const itemProgress = clamp(portfolioProgress * portfolio.length - index);
+            const scale = 1 - itemProgress * 0.15;
+            const opacity = 1 - itemProgress * 0.4;
+            const y = itemProgress * 30;
+            
+            return (
+              <figure 
+                className={`bbr-portfolio__item bbr-portfolio__item--${(index % 5) + 1}`} 
+                key={src}
+                style={{ 
+                  animationDelay: `${(index % 4) * 0.1}s`,
+                  transform: `translate3d(0, ${y}px, 0) scale(${scale})`,
+                  opacity,
+                  transition: 'transform 0.3s ease-out, opacity 0.3s ease-out'
+                }}
+              >
+                <img src={src} alt={`Portfolio image ${index + 1}`} loading="lazy" />
+                <div className="bbr-portfolio__overlay">
+                  <span className="bbr-portfolio__label">{activeCategory}</span>
+                </div>
+              </figure>
+            );
+          })}
         </div>
       </section>
 
