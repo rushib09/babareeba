@@ -149,6 +149,7 @@ export default function Home() {
   const [galleryRef, galleryProgress] = useScrollProgress();
   const [playing, setPlaying] = useState(false);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [activeCategory, setActiveCategory] = useState('Food');
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -261,15 +262,33 @@ export default function Home() {
       </section>
 
       <section id="portfolio" className="bbr-portfolio">
-        <div className="bbr-tabs" aria-label="Highlights">
-          <span>Food</span>
-          <span>Cocktails</span>
-          <span>Ambiance</span>
+        <div className="bbr-section-heading">
+          <p className="section-label">WHAT WE OFFER</p>
+          <h2>Good music. Great crowd. Perfect vibes.</h2>
+          <span>Just a glimpse of what awaits you inside</span>
+        </div>
+        <div className="bbr-portfolio-tabs">
+          {['Food', 'Cocktails', 'Ambiance'].map(tab => (
+            <button
+              key={tab}
+              className={`bbr-portfolio-tab ${activeCategory === tab ? 'bbr-portfolio-tab--active' : ''}`}
+              onClick={() => setActiveCategory(tab)}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
         <div className="bbr-portfolio__grid">
           {portfolio.map((src, index) => (
-            <figure className={`bbr-portfolio__item bbr-portfolio__item--${(index % 5) + 1}`} key={src}>
-              <img src={src} alt={`Portfolio image ${index + 1}`} />
+            <figure 
+              className={`bbr-portfolio__item bbr-portfolio__item--${(index % 5) + 1}`} 
+              key={src}
+              style={{ animationDelay: `${(index % 4) * 0.1}s` }}
+            >
+              <img src={src} alt={`Portfolio image ${index + 1}`} loading="lazy" />
+              <div className="bbr-portfolio__overlay">
+                <span className="bbr-portfolio__label">{activeCategory}</span>
+              </div>
             </figure>
           ))}
         </div>
@@ -277,17 +296,19 @@ export default function Home() {
 
       <section id="menu" className="bbr-cocktails">
         <div className="bbr-section-heading">
-          <p>SIGNATURE CRAFTS</p>
+          <p className="section-label">SIGNATURE CRAFTS</p>
           <h2>Each pour tells a story.</h2>
           <span>Discover our handcrafted cocktail selection.</span>
         </div>
         <div className="bbr-cocktails__grid">
-          {cocktails.map((drink) => (
-            <article className="bbr-cocktail" key={drink.name}>
-              <img src={drink.image} alt={drink.name} />
-              <div>
-                <h3>{drink.name}</h3>
-                <p>{drink.desc}</p>
+          {cocktails.map((drink, idx) => (
+            <article className="bbr-cocktail" key={drink.name} style={{ animationDelay: `${(idx % 4) * 0.08}s` }}>
+              <div className="bbr-cocktail__image">
+                <img src={drink.image} alt={drink.name} loading="lazy" />
+              </div>
+              <div className="bbr-cocktail__content">
+                <h3 className="bbr-cocktail__name">{drink.name}</h3>
+                <p className="bbr-cocktail__desc">{drink.desc}</p>
               </div>
             </article>
           ))}
